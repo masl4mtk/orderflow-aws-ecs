@@ -207,6 +207,10 @@ resource "aws_ecs_service" "frontend" {
     container_port   = 8080
   }
 
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
 }
 
 resource "aws_ecs_service" "api" {
@@ -228,6 +232,11 @@ resource "aws_ecs_service" "api" {
     container_name   = "app"
     container_port   = 3000
   }
+
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
 }
 
 resource "aws_ecs_service" "worker" {
@@ -241,5 +250,10 @@ resource "aws_ecs_service" "worker" {
     subnets          = var.private_subnet_ids
     security_groups  = [var.worker_sg_id]
     assign_public_ip = false
+  }
+
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
   }
 }
