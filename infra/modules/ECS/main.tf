@@ -193,6 +193,7 @@ resource "aws_ecs_service" "frontend" {
   task_definition                   = aws_ecs_task_definition.frontend.arn
   desired_count                     = var.desired_count
   launch_type                       = "FARGATE"
+  wait_for_steady_state             = true
   health_check_grace_period_seconds = 60
 
   network_configuration {
@@ -219,6 +220,7 @@ resource "aws_ecs_service" "api" {
   task_definition                   = aws_ecs_task_definition.api.arn
   desired_count                     = var.desired_count
   launch_type                       = "FARGATE"
+  wait_for_steady_state             = true
   health_check_grace_period_seconds = 60
 
   network_configuration {
@@ -240,11 +242,12 @@ resource "aws_ecs_service" "api" {
 }
 
 resource "aws_ecs_service" "worker" {
-  name            = "orderflow-worker"
-  cluster         = aws_ecs_cluster.main.id
-  task_definition = aws_ecs_task_definition.worker.arn
-  desired_count   = var.worker_desired_count
-  launch_type     = "FARGATE"
+  name                  = "orderflow-worker"
+  cluster               = aws_ecs_cluster.main.id
+  task_definition       = aws_ecs_task_definition.worker.arn
+  desired_count         = var.worker_desired_count
+  launch_type           = "FARGATE"
+  wait_for_steady_state = true
 
   network_configuration {
     subnets          = var.private_subnet_ids

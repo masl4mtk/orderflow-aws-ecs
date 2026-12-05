@@ -80,12 +80,12 @@ Then open http://localhost:8080. Compose starts PostgreSQL and ElasticMQ (an SQS
 1. You need an AWS account and credentials for the first manual steps.
 2. You need a domain with a public Route 53 hosted zone for the name you want to use. If the domain is registered somewhere else, add NS records there pointing the subdomain to Route 53.
 3. Change the state bucket name in `infra/terraform.tf` (bucket names are global) and create the bucket from `bootstrap/`.
-4. Apply `bootstrap/` to create the GitHub Actions role. It uses the GitHub OIDC provider that already exists in my account, so create that provider first if you don't have one, and change the repository in the trust policy to yours.
-5. In the GitHub repository, add two Actions variables: `AWS_ROLE_ARN` (the role from step 4) and `DOMAIN_NAME`. Also create an environment called `production` with a required reviewer, since that is the approval step for deployments.
+4. Apply `bootstrap/` to create the two GitHub Actions roles (a deploy role and a read-only plan role). It uses the GitHub OIDC provider that already exists in my account, so create that provider first if you don't have one, and change the repository in the trust policy to yours.
+5. In the GitHub repository, add three Actions variables: `AWS_ROLE_ARN` (the deploy role from step 4), `AWS_PLAN_ROLE_ARN` (the plan role from step 4) and `DOMAIN_NAME`. Also create an environment called `production` with a required reviewer, since that is the approval step for deployments.
 
 ## Pipelines
 
-The Terraform steps run from the `infra/` folder. All three log in to AWS with OIDC, so there are no access keys stored in GitHub. The role can only be assumed from this repository.
+The Terraform steps run from the `infra/` folder. All three log in to AWS with OIDC, so there are no access keys stored in GitHub. There are two roles. Plans use a read-only role that any branch or pull request can use. Changes use a deploy role that only the `main` branch and the `production` environment can use.
 
 | Pipeline | When it runs | What it does |
 |---|---|---|
@@ -99,7 +99,7 @@ Every image is tagged with the commit SHA. When the image pipeline finishes, the
 
 - **ECR is created inside the image pipeline** with `terraform apply -target=module.ecr`. The repositories have to exist before images can be pushed, and the images have to exist before ECS can start tasks, so I create the repositories first.
 - **Plan artifacts are kept for one day**, because plan files can contain sensitive values.
-- **The CI role has broad permissions** (for example `iam:*` and `ec2:*`). That is fine for a demo, but in a real setup I would limit it to specific resources.
+- **The deploy role has broad permissions** (for example `iam:*` and `ec2:*`). Only `main` and the `production` environment can use it, and plans use a separate read-only role. In a real setup I would still limit it to specific resources.
 - **Trivy only reports.** It uses `exit-code: 0`, so findings show up in the logs but don't fail the pipeline. Making it block is something I'd add next.
 - **One NAT gateway** to keep the cost down. For production I'd use one per availability zone.
 - **TLS ends at the load balancer.** Traffic between the ALB and the tasks inside the VPC is plain HTTP.
@@ -111,10 +111,12 @@ The NAT gateway, load balancer and RDS instance are billed by the hour, so destr
 
 ```bash
 cd infra
-terraform destroy
+terraform destroy -var="image_tag=x"
 ```
 
-The state bucket and the OIDC role in `bootstrap/` stay, so the pipelines can deploy again later.
+`image_tag` has no default, so Terraform asks for it on every command. A destroy doesn't use it, so any value works.
+
+The state bucket and the OIDC roles in `bootstrap/` stay, so the pipelines can deploy again later.
 
 
 

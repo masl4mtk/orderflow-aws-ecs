@@ -89,6 +89,7 @@ resource "aws_lb_listener_rule" "api" {
 resource "aws_lb_listener" "https" {
   load_balancer_arn = aws_lb.ecs-lb.arn
   certificate_arn   = var.certificate_arn
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
   port              = 443
   protocol          = "HTTPS"
 
