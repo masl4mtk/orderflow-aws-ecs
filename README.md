@@ -118,6 +118,7 @@ terraform destroy -var="image_tag=x"
 
 The state bucket and the OIDC roles in `bootstrap/` stay, so the pipelines can deploy again later.
 
+<img width="3160" height="2420" alt="image" src="https://github.com/user-attachments/assets/1b6ffdba-17f2-416b-9d40-ebe24406f28d" />
 
 
 <img width="2880" height="1800" alt="image" src="https://github.com/user-attachments/assets/0fa942ef-297e-4cae-952d-2f4a76c29429" />
