@@ -124,4 +124,6 @@ The state bucket and the OIDC roles in `bootstrap/` stay, so the pipelines can d
 
 <img width="2878" height="1446" alt="image" src="https://github.com/user-attachments/assets/b29b0aa9-7e61-4e21-97e0-43a72dcb83d1" />
 
+<img width="2852" height="1080" alt="image" src="https://github.com/user-attachments/assets/19f57249-44e1-4177-9855-e30e3a7363a6" />
+
 
