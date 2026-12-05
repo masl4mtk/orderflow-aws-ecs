@@ -115,3 +115,11 @@ terraform destroy
 ```
 
 The state bucket and the OIDC role in `bootstrap/` stay, so the pipelines can deploy again later.
+
+
+
+<img width="2880" height="1800" alt="image" src="https://github.com/user-attachments/assets/0fa942ef-297e-4cae-952d-2f4a76c29429" />
+
+<img width="2878" height="1446" alt="image" src="https://github.com/user-attachments/assets/b29b0aa9-7e61-4e21-97e0-43a72dcb83d1" />
+
+
