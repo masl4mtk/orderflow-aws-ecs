@@ -1,7 +1,7 @@
 FROM node:26-alpine3.23 AS build
 WORKDIR /app
-COPY package.json .
-RUN npm install --omit=dev
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
 
 FROM node:26-alpine3.23
 WORKDIR /app
