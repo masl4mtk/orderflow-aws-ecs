@@ -6,7 +6,6 @@ on:
       - main
     paths:
       - "app/**"
-      - "infra/modules/ECR/**"
   workflow_dispatch:
 
 permissions:
@@ -14,38 +13,8 @@ permissions:
   contents: read
 
 jobs:
-
-  create-repos:
-    name: Create ECR repositories
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: infra
-    env:
-      TF_VAR_domain_name: ${{ vars.DOMAIN_NAME }}
-      TF_VAR_image_tag: ${{ github.sha }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: us-east-1
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-
-      - name: Terraform init
-        run: terraform init
-
-      - name: Create ECR repositories
-        run: terraform apply -target=module.ecr -auto-approve
-
   build-and-push:
     name: Build and Push
-    needs: create-repos
     strategy:
       matrix:
         service: [api, frontend, worker]

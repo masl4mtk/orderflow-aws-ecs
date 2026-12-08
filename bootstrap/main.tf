@@ -1,5 +1,14 @@
 provider "aws" {
   region = "us-east-1"
+
+  default_tags {
+    tags = {
+      Project     = "orderflow"
+      Environment = "production"
+      Owner       = "Maslamah"
+      ManagedBy   = "terraform"
+    }
+  }
 }
 
 resource "aws_s3_bucket" "state" {
@@ -112,18 +121,12 @@ resource "aws_iam_role_policy_attachment" "github_plan_readonly" {
   policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
 }
 
-# Plan also needs to take the state lock and read the DB secret
+# Plan also needs to take the state lock
 data "aws_iam_policy_document" "github_plan_extra" {
   statement {
     effect    = "Allow"
     actions   = ["s3:PutObject", "s3:DeleteObject"]
     resources = ["${aws_s3_bucket.state.arn}/statefile.tflock"]
-  }
-
-  statement {
-    effect    = "Allow"
-    actions   = ["secretsmanager:GetSecretValue"]
-    resources = ["arn:aws:secretsmanager:us-east-1:*:secret:orderflow-db-secret-*"]
   }
 }
 
@@ -135,4 +138,27 @@ resource "aws_iam_role_policy" "github_plan_extra" {
 
 output "github_actions_plan_role_arn" {
   value = aws_iam_role.github_actions_plan.arn
+}
+
+#########################################
+## ECR repositories
+#########################################
+
+# Created here so the image pipeline only builds and pushes,
+# and every change to the app infrastructure goes through the deploy approval
+resource "aws_ecr_repository" "app_repos" {
+  for_each             = toset(["frontend", "worker", "api"])
+  name                 = "orderflow-${each.key}-repo"
+  image_tag_mutability = "MUTABLE"
+  force_delete         = true
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+}
+
+# The repos already existed in the infra stack, so bring them in instead of recreating them
+import {
+  for_each = toset(["frontend", "worker", "api"])
+  to       = aws_ecr_repository.app_repos[each.key]
+  id       = "orderflow-${each.key}-repo"
 }

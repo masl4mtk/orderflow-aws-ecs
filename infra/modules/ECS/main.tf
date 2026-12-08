@@ -12,7 +12,7 @@ locals {
   ]
 
   secrets = [
-    { name = "DB_PASSWORD", valueFrom = var.db_secret_arn },
+    { name = "DB_PASSWORD", valueFrom = "${var.db_secret_arn}:password::" },
   ]
 }
 

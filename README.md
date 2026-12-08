@@ -37,7 +37,6 @@ The page checks `/api/orders` every 2 seconds, so you can watch an order go from
 │   │   ├── networking/       VPC, subnets, NAT, security groups
 │   │   ├── load-balancer/    ALB, target groups, listeners
 │   │   ├── Route53/          ACM certificate, DNS validation, alias record
-│   │   ├── ECR/              One image repository per service
 │   │   ├── ECS/              Cluster, task definitions, services, log groups
 │   │   ├── IAM/              Execution role and per-service task roles
 │   │   ├── RDS/              PostgreSQL and the Secrets Manager password
@@ -46,7 +45,7 @@ The page checks `/api/orders` every 2 seconds, so you can watch an order go from
 │   ├── variables.tf          Input variables
 │   ├── terraform.tf          Versions and S3 backend
 │   └── terraform.tfvars.example  Example values (copy to terraform.tfvars)
-├── bootstrap/                State bucket and the GitHub Actions OIDC roles
+├── bootstrap/                State bucket, ECR repositories and the GitHub Actions OIDC roles
 ├── .github/workflows/        The four pipelines
 ├── docker-compose.yaml       Local environment
 └── .env.example              Variables for local Compose
@@ -86,7 +85,7 @@ Then open http://localhost:8080. Compose starts PostgreSQL and ElasticMQ (an SQS
 1. You need an AWS account and credentials for the first manual steps.
 2. You need a domain with a public Route 53 hosted zone for the name you want to use. If the domain is registered somewhere else, add NS records there pointing the subdomain to Route 53.
 3. Change the state bucket name in `infra/terraform.tf` (bucket names are global) and create the bucket from `bootstrap/`.
-4. Apply `bootstrap/` to create the two GitHub Actions roles (a deploy role and a read-only plan role). It uses the GitHub OIDC provider that already exists in my account, so create that provider first if you don't have one, and change the repository in the trust policy to yours.
+4. Apply `bootstrap/` to create the ECR repositories and the two GitHub Actions roles (a deploy role and a read-only plan role). It uses the GitHub OIDC provider that already exists in my account, so create that provider first if you don't have one, and change the repository in the trust policy to yours.
 5. In the GitHub repository, add three Actions variables: `AWS_ROLE_ARN` (the deploy role from step 4), `AWS_PLAN_ROLE_ARN` (the plan role from step 4) and `DOMAIN_NAME`. Also create an environment called `production` with a required reviewer, since that is the approval step for deployments.
 
 ## Pipelines
@@ -95,7 +94,7 @@ The Terraform steps run from the `infra/` folder. All of them log in to AWS with
 
 | Pipeline | When it runs | What it does |
 |---|---|---|
-| Image build and push | Push to `main` that changes `app/**` or `infra/modules/ECR/**`, or manually | Creates the ECR repositories, then builds the three images, scans them with Trivy and pushes them tagged with the commit SHA |
+| Image build and push | Push to `main` that changes `app/**`, or manually | Builds the three images, scans them with Trivy and pushes them to ECR tagged with the commit SHA |
 | Plan and validate | Pull request, push to `feature/**`, or manually | Runs `terraform fmt`, `validate`, `tflint`, a Trivy scan, then `terraform plan` |
 | Deploy | After a successful image build and push | Runs `terraform plan` with the new image tag, waits for approval on the `production` environment, then runs `terraform apply` |
 | Destroy | Manually only | You have to type `destroy` to confirm, then it waits for approval on the `production` environment and runs `terraform destroy` |
@@ -104,14 +103,14 @@ Every image is tagged with the commit SHA. When the image pipeline finishes, the
 
 ## Decisions and trade-offs
 
-- **ECR is created inside the image pipeline** with `terraform apply -target=module.ecr`. The repositories have to exist before images can be pushed, and the images have to exist before ECS can start tasks, so I create the repositories first.
+- **ECR is created in `bootstrap/`.** The repositories have to exist before images can be pushed, and the images have to exist before ECS can start tasks. I used to create them in the image pipeline with `terraform apply -target`, but that skipped the `production` approval. Now the image pipeline only builds and pushes, and every infrastructure change goes through the approved deploy.
 - **Plan artifacts are kept for one day**, because plan files can contain sensitive values.
 - **The deploy role has broad permissions** (for example `iam:*` and `ec2:*`). Only `main` and the `production` environment can use it, and plans use a separate read-only role. In a real setup I would still limit it to specific resources.
 - **The Terraform Trivy scan only reports.** It uses `exit-code: 0`, so findings show up in the logs but don't fail the pipeline. The image scan does block.
 - **The worker has no health check.** It isn't behind the load balancer, so if it hangs without crashing, ECS won't replace it. I'd add a CloudWatch alarm on the age of the oldest message in the queue.
 - **One NAT gateway** to keep the cost down. For production I'd use one per availability zone.
 - **TLS ends at the load balancer.** Traffic between the ALB and the tasks inside the VPC is plain HTTP.
-- **Terraform-only changes don't trigger a deploy yet.** The deploy pipeline starts from the image pipeline, so a change that doesn't touch `app/` or `infra/modules/ECR/` won't start it.
+- **Terraform-only changes don't trigger a deploy yet.** The deploy pipeline starts from the image pipeline, so a change that doesn't touch `app/` won't start it.
 
 ## Cost and cleanup
 
@@ -124,7 +123,7 @@ terraform destroy -var="image_tag=x"
 
 `image_tag` has no default, so Terraform asks for it on every command. A destroy doesn't use it, so any value works.
 
-The state bucket and the OIDC roles in `bootstrap/` stay, so the pipelines can deploy again later.
+The state bucket, ECR repositories and OIDC roles in `bootstrap/` stay, so the pipelines can deploy again later.
 
 ## Screenshots
 

@@ -2,9 +2,13 @@ module "network" {
   source = "./modules/networking"
 }
 
-module "ecr" {
-  source = "./modules/ECR"
+# ECR repos are created in bootstrap/, so they exist before any image is pushed
+data "aws_ecr_repository" "app_repos" {
+  for_each = toset(["frontend", "worker", "api"])
+  name     = "orderflow-${each.key}-repo"
 }
+
+
 
 module "rds" {
   source               = "./modules/RDS"
@@ -44,7 +48,7 @@ module "ecs" {
   frontend_target_group_arn = module.alb.frontend_target_group_arn
   aws_region                = "us-east-1"
   image_tag                 = var.image_tag
-  ecr_repository_urls       = module.ecr.ecr_repository_urls
+  ecr_repository_urls       = { for name, repo in data.aws_ecr_repository.app_repos : name => repo.repository_url }
   execution_role_arn        = module.iam.execution_role_arn
   task_role_arns = {
     "worker" = module.iam.ecs_task_role_worker_arn
