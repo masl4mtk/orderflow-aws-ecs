@@ -78,7 +78,9 @@ Then open http://localhost:8080. Compose starts PostgreSQL and ElasticMQ (an SQS
 - Each service has its own IAM task role (the API can send to SQS, the worker can receive and delete). They share one execution role.
 - The HTTPS listener uses a TLS 1.2+ security policy.
 - Each ECS service has the deployment circuit breaker turned on, so a deployment that can't start healthy tasks rolls back on its own. Terraform also waits for the services to be stable, so a failed deploy shows up as a failed pipeline.
-- Terraform state is in S3 with native locking (`use_lockfile`).
+- Terraform state is in S3 with native locking (`use_lockfile`). The bucket has versioning so an old state can be restored, blocks all public access, and has `prevent_destroy`.
+- ECR tags are immutable, so a commit SHA always points to the same image.
+- Deploy and destroy share a `concurrency` group, so two Terraform applies never run at the same time.
 
 ### Deploying your own copy
 

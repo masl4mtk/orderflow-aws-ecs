@@ -11,6 +11,11 @@ permissions:
   id-token: write
   contents: read
 
+# Shares the deploy group, so a destroy never runs at the same time as a deploy
+concurrency:
+  group: terraform-production
+  cancel-in-progress: false
+
 jobs:
   destroy:
     if: inputs.confirm == 'destroy'

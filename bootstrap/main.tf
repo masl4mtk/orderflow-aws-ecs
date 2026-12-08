@@ -13,6 +13,28 @@ provider "aws" {
 
 resource "aws_s3_bucket" "state" {
   bucket = "masl4mtk-ecs-project-state-file"
+
+  # Losing this bucket means losing track of everything Terraform built
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# Keeps old copies of the state file, so a corrupted or deleted state can be restored
+resource "aws_s3_bucket_versioning" "state" {
+  bucket = aws_s3_bucket.state.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+# The state file can contain sensitive values, so it must never be public
+resource "aws_s3_bucket_public_access_block" "state" {
+  bucket                  = aws_s3_bucket.state.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
 }
 
 data "aws_iam_openid_connect_provider" "github" {
@@ -149,7 +171,7 @@ output "github_actions_plan_role_arn" {
 resource "aws_ecr_repository" "app_repos" {
   for_each             = toset(["frontend", "worker", "api"])
   name                 = "orderflow-${each.key}-repo"
-  image_tag_mutability = "MUTABLE"
+  image_tag_mutability = "IMMUTABLE"
   force_delete         = true
   image_scanning_configuration {
     scan_on_push = true

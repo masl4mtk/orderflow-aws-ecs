@@ -10,6 +10,11 @@ permissions:
     id-token: write
     contents: read
 
+# Only one deploy or destroy at a time. A second run waits instead of applying alongside the first
+concurrency:
+    group: terraform-production
+    cancel-in-progress: false
+
 jobs:
     terraform_plan:
         name: Terraform Plan
