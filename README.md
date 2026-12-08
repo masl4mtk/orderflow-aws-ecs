@@ -6,7 +6,7 @@ I built this to practise Docker, Terraform and CI/CD together. The app itself is
 
 ## How it works
 
-<img width="3160" height="2420" alt="image" src="https://github.com/user-attachments/assets/1b6ffdba-17f2-416b-9d40-ebe24406f28d" />
+<img width="3160" height="2420" alt="Architecture diagram of OrderFlow on AWS ECS Fargate" src="https://github.com/user-attachments/assets/1b6ffdba-17f2-416b-9d40-ebe24406f28d" />
 
 ```
 Browser
@@ -129,8 +129,14 @@ The state bucket, ECR repositories and OIDC roles in `bootstrap/` stay, so the p
 
 ## Screenshots
 
-<img width="2880" height="1800" alt="image" src="https://github.com/user-attachments/assets/0fa942ef-297e-4cae-952d-2f4a76c29429" />
+### The app running on my domain
 
-<img width="2878" height="1446" alt="image" src="https://github.com/user-attachments/assets/b29b0aa9-7e61-4e21-97e0-43a72dcb83d1" />
+The site served over HTTPS on `orderflow.maslamah.co.uk`. Orders move from PENDING to PROCESSING to COMPLETED as the worker picks them up from SQS.
 
-<img width="2852" height="1080" alt="image" src="https://github.com/user-attachments/assets/19f57249-44e1-4177-9855-e30e3a7363a6" />
+<img width="2880" height="1800" alt="OrderFlow app running on orderflow.maslamah.co.uk with orders in different states" src="https://github.com/user-attachments/assets/0fa942ef-297e-4cae-952d-2f4a76c29429" />
+
+### Deploy pipeline
+
+Terraform plan, then a manual approval on the `production` environment, then Terraform apply.
+
+<img width="2878" height="1446" alt="Deploy pipeline run with Terraform Plan and Terraform Apply both succeeded after approval" src="https://github.com/user-attachments/assets/b29b0aa9-7e61-4e21-97e0-43a72dcb83d1" />

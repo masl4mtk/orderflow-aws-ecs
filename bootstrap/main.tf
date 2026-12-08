@@ -14,13 +14,11 @@ provider "aws" {
 resource "aws_s3_bucket" "state" {
   bucket = "masl4mtk-ecs-project-state-file"
 
-  # Losing this bucket means losing track of everything Terraform built
   lifecycle {
     prevent_destroy = true
   }
 }
 
-# Keeps old copies of the state file, so a corrupted or deleted state can be restored
 resource "aws_s3_bucket_versioning" "state" {
   bucket = aws_s3_bucket.state.id
   versioning_configuration {
@@ -90,6 +88,8 @@ data "aws_iam_policy_document" "github_permissions" {
       "route53:*",
       "s3:*",
       "iam:*",
+      "kms:DescribeKey",
+      "kms:CreateGrant",
     ]
     resources = ["*"]
   }
@@ -166,8 +166,6 @@ output "github_actions_plan_role_arn" {
 ## ECR repositories
 #########################################
 
-# Created here so the image pipeline only builds and pushes,
-# and every change to the app infrastructure goes through the deploy approval
 resource "aws_ecr_repository" "app_repos" {
   for_each             = toset(["frontend", "worker", "api"])
   name                 = "orderflow-${each.key}-repo"
@@ -178,7 +176,6 @@ resource "aws_ecr_repository" "app_repos" {
   }
 }
 
-# The repos already existed in the infra stack, so bring them in instead of recreating them
 import {
   for_each = toset(["frontend", "worker", "api"])
   to       = aws_ecr_repository.app_repos[each.key]
