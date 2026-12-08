@@ -1,10 +1,12 @@
 # OrderFlow on AWS ECS Fargate
 
-A small order system made of three services (frontend, API, worker), deployed to AWS ECS Fargate with Terraform. It runs over HTTPS on my own domain, and three GitHub Actions pipelines build and deploy it.
+A small order system made of three services (frontend, API, worker), deployed to AWS ECS Fargate with Terraform. It runs over HTTPS on my own domain, and GitHub Actions pipelines build, deploy and destroy it.
 
 I built this to practise Docker, Terraform and CI/CD together. The app itself is simple on purpose. Most of the work is in the infrastructure and the pipelines.
 
 ## How it works
+
+<img width="3160" height="2420" alt="image" src="https://github.com/user-attachments/assets/1b6ffdba-17f2-416b-9d40-ebe24406f28d" />
 
 ```
 Browser
@@ -44,8 +46,8 @@ The page checks `/api/orders` every 2 seconds, so you can watch an order go from
 │   ├── variables.tf          Input variables
 │   ├── terraform.tf          Versions and S3 backend
 │   └── terraform.tfvars.example  Example values (copy to terraform.tfvars)
-├── bootstrap/                State bucket and the GitHub Actions OIDC role
-├── .github/workflows/        The three pipelines
+├── bootstrap/                State bucket and the GitHub Actions OIDC roles
+├── .github/workflows/        The four pipelines
 ├── docker-compose.yaml       Local environment
 └── .env.example              Variables for local Compose
 ```
@@ -73,6 +75,8 @@ Then open http://localhost:8080. Compose starts PostgreSQL and ElasticMQ (an SQS
 - Fargate tasks sit in the private subnets. Only the load balancer is public.
 - Security groups: the ALB allows 80 and 443 from anywhere, the tasks only accept traffic from the ALB, and the database only accepts port 5432 from the tasks.
 - Each service has its own IAM task role (the API can send to SQS, the worker can receive and delete). They share one execution role.
+- The HTTPS listener uses a TLS 1.2+ security policy.
+- Each ECS service has the deployment circuit breaker turned on, so a deployment that can't start healthy tasks rolls back on its own. Terraform also waits for the services to be stable, so a failed deploy shows up as a failed pipeline.
 - Terraform state is in S3 with native locking (`use_lockfile`).
 
 ### Deploying your own copy
@@ -85,13 +89,14 @@ Then open http://localhost:8080. Compose starts PostgreSQL and ElasticMQ (an SQS
 
 ## Pipelines
 
-The Terraform steps run from the `infra/` folder. All three log in to AWS with OIDC, so there are no access keys stored in GitHub. There are two roles. Plans use a read-only role that any branch or pull request can use. Changes use a deploy role that only the `main` branch and the `production` environment can use.
+The Terraform steps run from the `infra/` folder. All of them log in to AWS with OIDC, so there are no access keys stored in GitHub. There are two roles. Plans use a read-only role that any branch or pull request can use. Changes use a deploy role that only the `main` branch and the `production` environment can use.
 
 | Pipeline | When it runs | What it does |
 |---|---|---|
 | Image build and push | Push to `main` that changes `app/**` or `infra/modules/ECR/**`, or manually | Creates the ECR repositories, then builds the three images and pushes them tagged with the commit SHA |
 | Plan and validate | Pull request, push to `feature/**`, or manually | Runs `terraform fmt`, `validate`, `tflint`, a Trivy scan, then `terraform plan` |
 | Deploy | After a successful image build and push | Runs `terraform plan` with the new image tag, waits for approval on the `production` environment, then runs `terraform apply` |
+| Destroy | Manually only | You have to type `destroy` to confirm, then it waits for approval on the `production` environment and runs `terraform destroy` |
 
 Every image is tagged with the commit SHA. When the image pipeline finishes, the deploy pipeline starts on its own and gives Terraform the same SHA as `image_tag`, so the running version always matches a commit. Nothing has to be typed in by hand.
 
@@ -107,7 +112,7 @@ Every image is tagged with the commit SHA. When the image pipeline finishes, the
 
 ## Cost and cleanup
 
-The NAT gateway, load balancer and RDS instance are billed by the hour, so destroy the stack when you're done:
+The NAT gateway, load balancer and RDS instance are billed by the hour, so destroy the stack when you're done. The easiest way is to run the **Destroy infrastructure** workflow from the Actions tab. To do it from your own machine instead:
 
 ```bash
 cd infra
@@ -118,13 +123,10 @@ terraform destroy -var="image_tag=x"
 
 The state bucket and the OIDC roles in `bootstrap/` stay, so the pipelines can deploy again later.
 
-<img width="3160" height="2420" alt="image" src="https://github.com/user-attachments/assets/1b6ffdba-17f2-416b-9d40-ebe24406f28d" />
-
+## Screenshots
 
 <img width="2880" height="1800" alt="image" src="https://github.com/user-attachments/assets/0fa942ef-297e-4cae-952d-2f4a76c29429" />
 
 <img width="2878" height="1446" alt="image" src="https://github.com/user-attachments/assets/b29b0aa9-7e61-4e21-97e0-43a72dcb83d1" />
 
 <img width="2852" height="1080" alt="image" src="https://github.com/user-attachments/assets/19f57249-44e1-4177-9855-e30e3a7363a6" />
-
-
