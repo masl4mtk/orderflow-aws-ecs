@@ -8,6 +8,11 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${DB_USER}", "-d", "${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   elasticmq:
     image: softwaremill/elasticmq-native:1.7.1
@@ -30,8 +35,10 @@ services:
       AWS_SECRET_ACCESS_KEY: local
       SQS_QUEUE_URL: http://elasticmq:9324/000000000000/orders-queue
     depends_on:
-      - db
-      - elasticmq
+      db:
+        condition: service_healthy
+      elasticmq:
+        condition: service_started
   worker:
     build:
       context: ./app/worker
@@ -48,8 +55,10 @@ services:
       SQS_QUEUE_URL: http://elasticmq:9324/000000000000/orders-queue
 
     depends_on:
-      - db
-      - elasticmq
+      db:
+        condition: service_healthy
+      elasticmq:
+        condition: service_started
   frontend:
     build:
       context: ./app/frontend
