@@ -10,41 +10,41 @@ resource "aws_vpc" "main" {
 ## Subnets
 ########################################
 
-resource "aws_subnet" "public-subnet-A" {
+resource "aws_subnet" "public_subnet_a" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = "10.0.1.0/24"
   map_public_ip_on_launch = true
   availability_zone       = "us-east-1a"
   tags = {
-    Name = "ecs-project-public-subnet-A"
+    Name = "ecs-project-public_subnet_a"
   }
 }
 
-resource "aws_subnet" "public-subnet-B" {
+resource "aws_subnet" "public_subnet_b" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = "10.0.2.0/24"
   map_public_ip_on_launch = true
   availability_zone       = "us-east-1b"
   tags = {
-    Name = "ecs-project-public-subnet-B"
+    Name = "ecs-project-public_subnet_b"
   }
 }
 
-resource "aws_subnet" "private-subnet-A" {
+resource "aws_subnet" "private_subnet_a" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = "10.0.3.0/24"
   availability_zone = "us-east-1a"
   tags = {
-    Name = "ecs-project-private-subnet-A"
+    Name = "ecs-project-private_subnet_a"
   }
 }
 
-resource "aws_subnet" "private-subnet-B" {
+resource "aws_subnet" "private_subnet_b" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = "10.0.4.0/24"
   availability_zone = "us-east-1b"
   tags = {
-    Name = "ecs-project-private-subnet-B"
+    Name = "ecs-project-private_subnet_b"
   }
 }
 
@@ -72,7 +72,7 @@ resource "aws_eip" "nat" {
 
 resource "aws_nat_gateway" "main" {
   allocation_id = aws_eip.nat.id
-  subnet_id     = aws_subnet.public-subnet-A.id
+  subnet_id     = aws_subnet.public_subnet_a.id
   depends_on    = [aws_internet_gateway.main]
   tags = {
     Name = "ecs-project-nat-gateway"
@@ -105,23 +105,23 @@ resource "aws_route_table" "private" {
   }
 }
 
-resource "aws_route_table_association" "public-subnet-A" {
-  subnet_id      = aws_subnet.public-subnet-A.id
+resource "aws_route_table_association" "public_subnet_a" {
+  subnet_id      = aws_subnet.public_subnet_a.id
   route_table_id = aws_route_table.public.id
 }
 
-resource "aws_route_table_association" "public-subnet-B" {
-  subnet_id      = aws_subnet.public-subnet-B.id
+resource "aws_route_table_association" "public_subnet_b" {
+  subnet_id      = aws_subnet.public_subnet_b.id
   route_table_id = aws_route_table.public.id
 }
 
-resource "aws_route_table_association" "private-subnet-A" {
-  subnet_id      = aws_subnet.private-subnet-A.id
+resource "aws_route_table_association" "private_subnet_a" {
+  subnet_id      = aws_subnet.private_subnet_a.id
   route_table_id = aws_route_table.private.id
 }
 
-resource "aws_route_table_association" "private-subnet-B" {
-  subnet_id      = aws_subnet.private-subnet-B.id
+resource "aws_route_table_association" "private_subnet_b" {
+  subnet_id      = aws_subnet.private_subnet_b.id
   route_table_id = aws_route_table.private.id
 }
 
@@ -130,7 +130,7 @@ resource "aws_route_table_association" "private-subnet-B" {
 ##########################################
 
 resource "aws_security_group" "alb_sg" {
-  name        = "alb-sg"
+  name        = "orderflow-alb-sg"
   description = "Security group for ALB"
   vpc_id      = aws_vpc.main.id
   tags = {
@@ -158,7 +158,7 @@ resource "aws_security_group" "alb_sg" {
   }
 }
 resource "aws_security_group" "frontend_api_sg" {
-  name        = "frontend-api-sg"
+  name        = "orderflow-frontend-api-sg"
   description = "Security group for frontend and API tasks"
   vpc_id      = aws_vpc.main.id
   tags = {
@@ -188,7 +188,7 @@ resource "aws_security_group" "frontend_api_sg" {
 }
 
 resource "aws_security_group" "worker_sg" {
-  name        = "worker-sg"
+  name        = "orderflow-worker-sg"
   description = "Security group for worker tasks"
   vpc_id      = aws_vpc.main.id
   tags = {
@@ -204,7 +204,7 @@ resource "aws_security_group" "worker_sg" {
 }
 
 resource "aws_security_group" "db_sg" {
-  name        = "db-sg"
+  name        = "orderflow-db-sg"
   description = "Security group for database"
   vpc_id      = aws_vpc.main.id
   tags = {
@@ -227,10 +227,10 @@ resource "aws_security_group" "db_sg" {
 }
 
 resource "aws_db_subnet_group" "main" {
-  name        = "ecs-project-db-subnet-group"
+  name        = "orderflow-db-subnet-group"
   description = "Subnet group for RDS database"
-  subnet_ids  = [aws_subnet.private-subnet-A.id, aws_subnet.private-subnet-B.id]
+  subnet_ids  = [aws_subnet.private_subnet_a.id, aws_subnet.private_subnet_b.id]
   tags = {
-    Name = "ecs-project-db-subnet-group"
+    Name = "orderflow-db-subnet-group"
   }
 }

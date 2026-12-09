@@ -35,12 +35,12 @@ The page checks `/api/orders` every 2 seconds, so you can watch an order go from
 ├── infra/
 │   ├── modules/
 │   │   ├── networking/       VPC, subnets, NAT, security groups
-│   │   ├── load-balancer/    ALB, target groups, listeners
-│   │   ├── Route53/          ACM certificate, DNS validation, alias record
-│   │   ├── ECS/              Cluster, task definitions, services, log groups
-│   │   ├── IAM/              Execution role and per-service task roles
-│   │   ├── RDS/              PostgreSQL and the Secrets Manager password
-│   │   └── SQS/              Orders queue and dead-letter queue
+│   │   ├── load_balancer/    ALB, target groups, listeners
+│   │   ├── dns/              ACM certificate, DNS validation, Route 53 alias record
+│   │   ├── ecs/              Cluster, task definitions, services, log groups
+│   │   ├── iam/              Execution role and per-service task roles
+│   │   ├── rds/              PostgreSQL with an RDS-managed password in Secrets Manager
+│   │   └── sqs/              Orders queue and dead-letter queue
 │   ├── main.tf               Root module
 │   ├── variables.tf          Input variables
 │   ├── terraform.tf          Versions and S3 backend

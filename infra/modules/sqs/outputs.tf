@@ -7,9 +7,9 @@ output "queue_arn" {
 }
 
 output "deadletter_queue_url" {
-  value = aws_sqs_queue.order-queue-deadletter.url
+  value = aws_sqs_queue.order_queue_deadletter.url
 }
 
 output "deadletter_queue_arn" {
-  value = aws_sqs_queue.order-queue-deadletter.arn
+  value = aws_sqs_queue.order_queue_deadletter.arn
 }

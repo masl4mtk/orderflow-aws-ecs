@@ -5,17 +5,17 @@ resource "aws_sqs_queue" "order_queue" {
   message_retention_seconds = 86400
   receive_wait_time_seconds = 10
   redrive_policy = jsonencode({
-    deadLetterTargetArn = aws_sqs_queue.order-queue-deadletter.arn
+    deadLetterTargetArn = aws_sqs_queue.order_queue_deadletter.arn
     maxReceiveCount     = 3
   })
 }
 
-resource "aws_sqs_queue" "order-queue-deadletter" {
+resource "aws_sqs_queue" "order_queue_deadletter" {
   name = "orderflow-queue-deadletter"
 }
 
 resource "aws_sqs_queue_redrive_allow_policy" "order_queue_redrive_allow_policy" {
-  queue_url = aws_sqs_queue.order-queue-deadletter.id
+  queue_url = aws_sqs_queue.order_queue_deadletter.id
 
   redrive_allow_policy = jsonencode({
     redrivePermission = "byQueue",

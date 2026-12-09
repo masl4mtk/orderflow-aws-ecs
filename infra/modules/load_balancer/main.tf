@@ -1,5 +1,5 @@
-resource "aws_lb" "ecs-lb" {
-  name               = "ecs-lb-tf"
+resource "aws_lb" "ecs_lb" {
+  name               = "orderflow-alb"
   internal           = false
   load_balancer_type = "application"
   security_groups    = [var.alb_security_group_id]
@@ -51,7 +51,7 @@ resource "aws_lb_target_group" "api_tg" {
 
 }
 resource "aws_lb_listener" "http" {
-  load_balancer_arn = aws_lb.ecs-lb.arn
+  load_balancer_arn = aws_lb.ecs_lb.arn
   port              = 80
   protocol          = "HTTP"
 
@@ -83,7 +83,7 @@ resource "aws_lb_listener_rule" "api" {
 }
 
 resource "aws_lb_listener" "https" {
-  load_balancer_arn = aws_lb.ecs-lb.arn
+  load_balancer_arn = aws_lb.ecs_lb.arn
   certificate_arn   = var.certificate_arn
   ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
   port              = 443

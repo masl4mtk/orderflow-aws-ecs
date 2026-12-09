@@ -13,7 +13,7 @@ data "aws_iam_policy_document" "ecs_task_trust" {
 
 # Create the task execution role
 resource "aws_iam_role" "ecs_execution" {
-  name               = "ecs-task-execution-role"
+  name               = "orderflow-ecs-execution-role"
   assume_role_policy = data.aws_iam_policy_document.ecs_task_trust.json
 
   tags = {
@@ -28,7 +28,7 @@ resource "aws_iam_role_policy_attachment" "ecs_execution_policy" {
 }
 
 resource "aws_iam_policy" "ecs_execution_secret_policy" {
-  name        = "ecs-execution-secrets-policy"
+  name        = "orderflow-ecs-execution-secrets-policy"
   description = "Policy for ECS task execution role to access secrets in Secrets Manager"
 
   policy = jsonencode({
@@ -60,7 +60,7 @@ locals {
 
 resource "aws_iam_role" "ecs_task_role" {
   for_each           = local.roles
-  name               = "ecs-${each.key}-task-role"
+  name               = "orderflow-${each.key}-task-role"
   assume_role_policy = data.aws_iam_policy_document.ecs_task_trust.json
 
   tags = {
@@ -70,7 +70,7 @@ resource "aws_iam_role" "ecs_task_role" {
 
 resource "aws_iam_policy" "ecs_task_policy" {
   for_each    = local.roles
-  name        = "ecs-${each.key}-task-policy"
+  name        = "orderflow-${each.key}-task-policy"
   description = "Permissions for the ECS application containers"
 
   policy = jsonencode({

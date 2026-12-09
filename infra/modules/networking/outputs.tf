@@ -4,15 +4,15 @@ output "vpc_id" {
 
 output "public_subnet_ids" {
   value = [
-    aws_subnet.public-subnet-A.id,
-    aws_subnet.public-subnet-B.id
+    aws_subnet.public_subnet_a.id,
+    aws_subnet.public_subnet_b.id
   ]
 }
 
 output "private_subnet_ids" {
   value = [
-    aws_subnet.private-subnet-A.id,
-    aws_subnet.private-subnet-B.id
+    aws_subnet.private_subnet_a.id,
+    aws_subnet.private_subnet_b.id
   ]
 }
 

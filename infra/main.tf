@@ -11,31 +11,31 @@ data "aws_ecr_repository" "app_repos" {
 
 
 module "rds" {
-  source               = "./modules/RDS"
+  source               = "./modules/rds"
   db_subnet_group_name = module.network.db_subnet_group_name
   db_security_group_id = module.network.db_security_group_id
 }
 
 module "sqs" {
-  source = "./modules/SQS"
+  source = "./modules/sqs"
 }
 
 module "iam" {
-  source          = "./modules/IAM"
+  source          = "./modules/iam"
   sqs_queue_arn   = module.sqs.queue_arn
   ecs_secrets_arn = module.rds.db_secret_arn
 }
 
 module "alb" {
-  source                = "./modules/load-balancer"
+  source                = "./modules/load_balancer"
   alb_security_group_id = module.network.alb_security_group_id
   subnet_ids            = module.network.public_subnet_ids
   vpc_id                = module.network.vpc_id
-  certificate_arn       = module.route53.certificate_arn
+  certificate_arn       = module.dns.certificate_arn
 }
 
 module "ecs" {
-  source                    = "./modules/ECS"
+  source                    = "./modules/ecs"
   db_address                = module.rds.db_address
   db_name                   = module.rds.db_name
   db_secret_arn             = module.rds.db_secret_arn
@@ -58,8 +58,8 @@ module "ecs" {
 
 }
 
-module "route53" {
-  source       = "./modules/Route53"
+module "dns" {
+  source       = "./modules/dns"
   domain_name  = var.domain_name
   alb_dns_name = module.alb.alb_dns_name
   alb_zone_id  = module.alb.zone_id
