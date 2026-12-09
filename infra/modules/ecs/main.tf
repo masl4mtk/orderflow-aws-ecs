@@ -76,7 +76,7 @@ resource "aws_ecs_task_definition" "frontend" {
   ])
 
   tags = {
-    Name = "frontend-app"
+    Name = "orderflow-frontend"
   }
 }
 
@@ -130,7 +130,7 @@ resource "aws_ecs_task_definition" "api" {
   ])
 
   tags = {
-    Name = "api-app"
+    Name = "orderflow-api"
   }
 }
 
@@ -177,7 +177,7 @@ resource "aws_ecs_task_definition" "worker" {
   ])
 
   tags = {
-    Name = "worker-app"
+    Name = "orderflow-worker"
   }
 }
 

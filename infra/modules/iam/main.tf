@@ -37,8 +37,7 @@ resource "aws_iam_policy" "ecs_execution_secret_policy" {
       {
         Effect = "Allow"
         Action = [
-          "secretsmanager:GetSecretValue",
-          "kms:Decrypt"
+          "secretsmanager:GetSecretValue"
         ]
         Resource = var.ecs_secrets_arn
       }

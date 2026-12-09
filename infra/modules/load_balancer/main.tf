@@ -6,6 +6,7 @@ resource "aws_lb" "ecs_lb" {
   subnets            = var.subnet_ids
 
   enable_deletion_protection = false
+  drop_invalid_header_fields = true
 }
 
 resource "aws_lb_target_group" "frontend_tg" {

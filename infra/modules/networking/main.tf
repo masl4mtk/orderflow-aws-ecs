@@ -2,7 +2,7 @@ resource "aws_vpc" "main" {
   cidr_block           = "10.0.0.0/16"
   enable_dns_hostnames = true
   tags = {
-    Name = "ecs-project-vpc"
+    Name = "orderflow-vpc"
   }
 }
 
@@ -11,22 +11,20 @@ resource "aws_vpc" "main" {
 ########################################
 
 resource "aws_subnet" "public_subnet_a" {
-  vpc_id                  = aws_vpc.main.id
-  cidr_block              = "10.0.1.0/24"
-  map_public_ip_on_launch = true
-  availability_zone       = "us-east-1a"
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = "10.0.1.0/24"
+  availability_zone = "us-east-1a"
   tags = {
-    Name = "ecs-project-public_subnet_a"
+    Name = "orderflow-public-subnet-a"
   }
 }
 
 resource "aws_subnet" "public_subnet_b" {
-  vpc_id                  = aws_vpc.main.id
-  cidr_block              = "10.0.2.0/24"
-  map_public_ip_on_launch = true
-  availability_zone       = "us-east-1b"
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = "10.0.2.0/24"
+  availability_zone = "us-east-1b"
   tags = {
-    Name = "ecs-project-public_subnet_b"
+    Name = "orderflow-public-subnet-b"
   }
 }
 
@@ -35,7 +33,7 @@ resource "aws_subnet" "private_subnet_a" {
   cidr_block        = "10.0.3.0/24"
   availability_zone = "us-east-1a"
   tags = {
-    Name = "ecs-project-private_subnet_a"
+    Name = "orderflow-private-subnet-a"
   }
 }
 
@@ -44,7 +42,7 @@ resource "aws_subnet" "private_subnet_b" {
   cidr_block        = "10.0.4.0/24"
   availability_zone = "us-east-1b"
   tags = {
-    Name = "ecs-project-private_subnet_b"
+    Name = "orderflow-private-subnet-b"
   }
 }
 
@@ -55,7 +53,7 @@ resource "aws_subnet" "private_subnet_b" {
 resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.main.id
   tags = {
-    Name = "ecs-project-igw"
+    Name = "orderflow-igw"
   }
 }
 
@@ -66,7 +64,7 @@ resource "aws_internet_gateway" "main" {
 resource "aws_eip" "nat" {
   domain = "vpc"
   tags = {
-    Name = "ecs-project-nat-eip"
+    Name = "orderflow-nat-eip"
   }
 }
 
@@ -75,7 +73,7 @@ resource "aws_nat_gateway" "main" {
   subnet_id     = aws_subnet.public_subnet_a.id
   depends_on    = [aws_internet_gateway.main]
   tags = {
-    Name = "ecs-project-nat-gateway"
+    Name = "orderflow-nat-gateway"
   }
 }
 
@@ -90,7 +88,7 @@ resource "aws_route_table" "public" {
     gateway_id = aws_internet_gateway.main.id
   }
   tags = {
-    Name = "ecs-project-public-route-table"
+    Name = "orderflow-public-route-table"
   }
 }
 
@@ -101,7 +99,7 @@ resource "aws_route_table" "private" {
     nat_gateway_id = aws_nat_gateway.main.id
   }
   tags = {
-    Name = "ecs-project-private-route-table"
+    Name = "orderflow-private-route-table"
   }
 }
 
@@ -134,7 +132,7 @@ resource "aws_security_group" "alb_sg" {
   description = "Security group for ALB"
   vpc_id      = aws_vpc.main.id
   tags = {
-    Name = "ecs-project-alb-sg"
+    Name = "orderflow-alb-sg"
   }
 
   ingress {
@@ -162,7 +160,7 @@ resource "aws_security_group" "frontend_api_sg" {
   description = "Security group for frontend and API tasks"
   vpc_id      = aws_vpc.main.id
   tags = {
-    Name = "ecs-project-frontend-api-sg"
+    Name = "orderflow-frontend-api-sg"
   }
 
   ingress {
@@ -192,7 +190,7 @@ resource "aws_security_group" "worker_sg" {
   description = "Security group for worker tasks"
   vpc_id      = aws_vpc.main.id
   tags = {
-    Name = "ecs-project-worker-sg"
+    Name = "orderflow-worker-sg"
   }
 
   egress {
@@ -208,7 +206,7 @@ resource "aws_security_group" "db_sg" {
   description = "Security group for database"
   vpc_id      = aws_vpc.main.id
   tags = {
-    Name = "ecs-project-db-sg"
+    Name = "orderflow-db-sg"
   }
 
   ingress {

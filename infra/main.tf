@@ -8,8 +8,6 @@ data "aws_ecr_repository" "app_repos" {
   name     = "orderflow-${each.key}-repo"
 }
 
-
-
 module "rds" {
   source               = "./modules/rds"
   db_subnet_group_name = module.network.db_subnet_group_name
@@ -55,7 +53,6 @@ module "ecs" {
     "api"    = module.iam.ecs_task_role_api_arn
   }
   depends_on = [module.alb]
-
 }
 
 module "dns" {

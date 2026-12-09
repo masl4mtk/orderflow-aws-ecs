@@ -1,4 +1,5 @@
 resource "aws_db_instance" "postgres" {
+  identifier                  = "orderflow-db"
   allocated_storage           = 20
   engine                      = "postgres"
   engine_version              = "15"
