@@ -3,6 +3,12 @@ variable "image_tag" {
   type        = string
 }
 
+variable "environment" {
+  description = "Environment name, used in tags"
+  type        = string
+  default     = "production"
+}
+
 variable "domain_name" {
   description = "Domain name"
   type        = string

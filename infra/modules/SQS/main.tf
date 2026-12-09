@@ -8,10 +8,6 @@ resource "aws_sqs_queue" "order_queue" {
     deadLetterTargetArn = aws_sqs_queue.order-queue-deadletter.arn
     maxReceiveCount     = 3
   })
-
-  tags = {
-    Environment = "production"
-  }
 }
 
 resource "aws_sqs_queue" "order-queue-deadletter" {

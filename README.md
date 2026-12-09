@@ -114,16 +114,28 @@ Every image is tagged with the commit SHA. When the image pipeline finishes, the
 - **TLS ends at the load balancer.** Traffic between the ALB and the tasks inside the VPC is plain HTTP.
 - **Terraform-only changes don't trigger a deploy yet.** The deploy pipeline starts from the image pipeline, so a change that doesn't touch `app/` won't start it.
 
+## Problems I hit and how I fixed them
+
+- **Moving ECR between stacks nearly deleted my images.** I moved the ECR repos from `infra/` to `bootstrap/` with an `import` block on one side and a `removed` block with `destroy = false` on the other. A destroy plan showed `terraform destroy` ignores `removed` and would still delete the repos. I ran `terraform state rm module.ecr` in `infra/` so only bootstrap owns them.
+- **RDS failed to create after switching to a managed password.** The error was `KMSKeyNotAccessibleFault`. CloudTrail showed `kms:DescribeKey` was denied for the deploy role, because RDS now creates the secret and checks the KMS key with the caller's permissions. I added `kms:DescribeKey` and `kms:CreateGrant` to the deploy role.
+
+## What I'd improve next
+
+- A CloudWatch alarm on the age of the oldest SQS message, so a stuck worker gets noticed.
+- Make the region a variable instead of hardcoding it, and use `for_each` for the subnets.
+- Pin GitHub Actions to commit SHAs and post the Terraform plan as a PR comment.
+- Trigger a deploy on Terraform-only changes, not only after an image build.
+
 ## Cost and cleanup
 
 The NAT gateway, load balancer and RDS instance are billed by the hour, so destroy the stack when you're done. The easiest way is to run the **Destroy infrastructure** workflow from the Actions tab. To do it from your own machine instead:
 
 ```bash
 cd infra
-terraform destroy -var="image_tag=x"
+terraform destroy -var="image_tag=x" -var="domain_name=your.domain.com"
 ```
 
-`image_tag` has no default, so Terraform asks for it on every command. A destroy doesn't use it, so any value works.
+`image_tag` has no default, so Terraform asks for it on every command. A destroy doesn't use it, so any value works. If you have a `terraform.tfvars` with `domain_name` in it, you can leave the second `-var` out.
 
 The state bucket, ECR repositories and OIDC roles in `bootstrap/` stay, so the pipelines can deploy again later.
 

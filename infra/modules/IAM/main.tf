@@ -17,8 +17,7 @@ resource "aws_iam_role" "ecs_execution" {
   assume_role_policy = data.aws_iam_policy_document.ecs_task_trust.json
 
   tags = {
-    Service   = "ecs"
-    ManagedBy = "terraform"
+    Service = "ecs"
   }
 }
 
@@ -65,8 +64,7 @@ resource "aws_iam_role" "ecs_task_role" {
   assume_role_policy = data.aws_iam_policy_document.ecs_task_trust.json
 
   tags = {
-    Service   = "ecs"
-    ManagedBy = "terraform"
+    Service = "ecs"
   }
 }
 

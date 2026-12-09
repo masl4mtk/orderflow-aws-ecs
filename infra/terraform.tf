@@ -23,7 +23,7 @@ provider "aws" {
   default_tags {
     tags = {
       Project     = "orderflow"
-      Environment = "production"
+      Environment = var.environment
       Owner       = "Maslamah"
       ManagedBy   = "terraform"
     }

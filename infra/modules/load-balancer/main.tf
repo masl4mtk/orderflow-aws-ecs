@@ -6,10 +6,6 @@ resource "aws_lb" "ecs-lb" {
   subnets            = var.subnet_ids
 
   enable_deletion_protection = false
-
-  tags = {
-    Environment = "production"
-  }
 }
 
 resource "aws_lb_target_group" "frontend_tg" {
