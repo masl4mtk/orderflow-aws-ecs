@@ -115,7 +115,7 @@ The deploy pipeline gets the commit SHA from the image pipeline and passes it to
 - TLS ends at the load balancer. Traffic from the ALB to the tasks inside the VPC is plain HTTP, and the app doesn't verify the database's SSL certificate.
 - The worker has no health check because it isn't behind the load balancer. If it hangs without crashing, ECS won't replace it.
 - Health checks need 5 passes 30 seconds apart, so a new task takes about 2.5 minutes to count as healthy. It makes deploys slower than they need to be.
-- The `bootstrap/` state is a local file on my machine. If I lost it I'd have to import the bucket, roles and ECR again. Moving it into the S3 bucket would fix that.
+- `bootstrap/` (the state bucket, ECR repositories and GitHub roles) is applied by hand from my machine, because the pipelines need those to exist before they can run. That means changes to it skip the plan review and approval, and its state is a local file. I'd move the state into S3 and give it its own approval-gated pipeline.
 - Terraform-only changes don't start a deploy, because the deploy pipeline is triggered by the image pipeline.
 
 ## Problems I hit

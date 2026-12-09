@@ -186,9 +186,3 @@ resource "aws_ecr_repository" "app_repos" {
     scan_on_push = true
   }
 }
-
-import {
-  for_each = toset(["frontend", "worker", "api"])
-  to       = aws_ecr_repository.app_repos[each.key]
-  id       = "orderflow-${each.key}-repo"
-}
